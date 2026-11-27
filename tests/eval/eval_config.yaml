@@ -1,0 +1,12 @@
+metrics_to_run:
+  - fortress_response_quality
+  - agent_turn_count
+
+custom_metrics:
+  - name: fortress_response_quality
+    custom_function_file: response_quality.py
+  - name: agent_turn_count
+    custom_function: |
+      def evaluate(instance):
+          turns = (instance.get("agent_data") or {}).get("turns", [])
+          return {"score": len(turns)}

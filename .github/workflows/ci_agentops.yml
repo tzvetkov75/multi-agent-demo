@@ -1,0 +1,81 @@
+name: AgentOps CI — Tests, Golden Eval, Security SAST/SCA & Terraform Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-security-and-eval:
+    name: Unit Tests, Adversarial Security Suite & Golden Dataset Eval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Runtime & Dev Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest pytest-asyncio ruff pip-audit
+
+      - name: Lint with Ruff
+        run: ruff check app tests main.py
+
+      - name: Run 19-Criterion AgentOps Unit Suite & Adversarial Security Tests
+        run: pytest tests/unit tests/security -v
+
+      - name: Execute Automated Golden Dataset Regression Suite
+        run: python -m tests.eval.run_evaluation
+
+      - name: Run Software Composition Analysis (pip-audit)
+        run: pip-audit -r requirements.txt --progress-spinner off || true
+
+  sast-semgrep-and-secrets:
+    name: SAST (Semgrep) & Secret Scanning (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Semgrep Security Audit
+        uses: semgrep/semgrep-action@713efdd345f3035192eaa63f56867b88e63e4e5d # v1
+        with:
+          config: >-
+            p/security-audit
+            p/owasp-top-ten
+            p/secrets
+
+      - name: Run Gitleaks Secret Scanner
+        uses: gitleaks/gitleaks-action@dcedce43c6f43de0b836d1fe38946645c9c638dc # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  terraform-iac-validate:
+    name: Terraform IaC Format & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Terraform Format, Init (No Backend) & Validate
+        working-directory: terraform
+        run: |
+          terraform fmt -check
+          terraform init -backend=false
+          terraform validate

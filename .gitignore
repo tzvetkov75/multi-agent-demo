@@ -1,0 +1,65 @@
+# Secrets & Environment Files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+*.p12
+secrets/
+credentials.json
+service-account*.json
+*adc*.json
+
+# Virtual Environments & Dependencies
+.venv/
+venv/
+env/
+node_modules/
+target/
+vendor/
+
+# Build & Compilation Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+dist/
+build/
+*.egg-info/
+*.so
+*.dylib
+bin/
+
+# Local Persistent SQLite / Eval Outputs
+*.db
+*.sqlite
+*.sqlite3
+.data/
+eval_results/
+
+# Terraform State & Local Overrides
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform/terraform.tfvars.example
+crash.log
+override.tf
+override.tf.json
+
+# IDE & OS Metadata
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Local Tool Caches & Coverage
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+.adk/

@@ -1,0 +1,64 @@
+[project]
+name = "cloudfortress-tabletop-agent"
+version = "1.0.0"
+description = "CloudFortress Tabletop — Production-grade Red-vs-Blue Cloud Security Architecture Multi-Agent Simulator built with Google ADK"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "tzvetkov75", email = "tzvetkov75@users.noreply.github.com"},
+]
+requires-python = ">=3.11,<3.14"
+
+dependencies = [
+    "google-adk>=2.6.0,<3.0.0",
+    "google-genai>=2.9.0,<3.0.0",
+    "google-cloud-secret-manager>=2.20.0,<3.0.0",
+    "google-cloud-dlp>=3.18.0,<4.0.0",
+    "google-cloud-logging>=3.11.0,<4.0.0",
+    "google-cloud-firestore>=2.19.0,<3.0.0",
+    "google-cloud-discoveryengine>=0.13.0,<1.0.0",
+    "opentelemetry-api>=1.27.0,<2.0.0",
+    "opentelemetry-sdk>=1.27.0,<2.0.0",
+    "opentelemetry-exporter-gcp-trace>=1.7.0,<2.0.0",
+    "python-json-logger>=2.0.7,<4.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "fastapi>=0.115.8,<1.0.0",
+    "uvicorn>=0.34.0,<1.0.0",
+    "sqlalchemy>=2.0.35,<3.0.0",
+    "aiosqlite>=0.20.0,<1.0.0",
+    "httpx>=0.27.2,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<10.0.0",
+    "pytest-asyncio>=0.24.0,<2.0.0",
+    "pre-commit>=4.0.0,<5.0.0",
+    "semgrep>=1.95.0,<2.0.0",
+    "pip-audit>=2.7.3,<3.0.0",
+    "ruff>=0.7.0,<1.0.0",
+]
+eval = [
+    "google-adk[eval]>=2.6.0,<3.0.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["E501", "S101"]

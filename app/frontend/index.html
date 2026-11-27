@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudFortress Tabletop — Multi-Agent Security Arena</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-content">
+      <div class="badge-row">
+        <span class="pill pill-accent">Google ADK Multi-Agent</span>
+        <span class="pill">Gemini 2.5 Flash + Pro Routing</span>
+        <span class="pill">HITL + Model Armor + OTel + Cloud DLP</span>
+      </div>
+      <h1>CloudFortress Tabletop Arena</h1>
+      <p class="subtitle">
+        Synthetic Red-vs-Blue Cloud Security Architecture Simulator &mdash; Pick a fictional startup
+        blueprint, launch parallel recon, inspect STRIDE findings, and approve Zero-Trust hardening patches.
+      </p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel controls-panel">
+      <h2>1. Choose Synthetic Startup Blueprint</h2>
+      <div id="blueprint-grid" class="blueprint-grid"></div>
+
+      <div class="form-row">
+        <label for="attack-profile">Simulated Threat Persona</label>
+        <select id="attack-profile">
+          <option value="all">All Threat Personas (Full Tabletop)</option>
+          <option value="external_adversary">External Adversary</option>
+          <option value="insider_threat">Malicious Insider</option>
+          <option value="supply_chain">Supply-Chain Attacker</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label for="cidr-input">Zero-Trust Target CIDR Allowlist</label>
+        <input id="cidr-input" type="text" value="10.20.0.0/24" maxlength="32">
+      </div>
+
+      <div class="form-row">
+        <label for="query-input">Architect Mission Prompt</label>
+        <textarea id="query-input" rows="3">Run a Red-vs-Blue security architecture review, map CIS/NIST/Zero-Trust controls, and propose a HITL-gated hardening patch.</textarea>
+      </div>
+
+      <div class="preset-bar">
+        <button type="button" class="btn btn-secondary" id="preset-normal">Standard Tabletop</button>
+        <button type="button" class="btn btn-secondary" id="preset-pii">Demo PII Redaction</button>
+        <button type="button" class="btn btn-secondary" id="preset-injection">Test Injection Block</button>
+        <button type="button" class="btn btn-secondary" id="preset-cidr">Test 0.0.0.0/0 Guardrail</button>
+      </div>
+
+      <div class="action-bar">
+        <label class="checkbox-label">
+          <input type="checkbox" id="quarantine-toggle">
+          Trigger Workload Quarantine (HITL) instead of Patch
+        </label>
+        <button type="button" class="btn btn-primary" id="run-review-btn">Launch Tabletop Review</button>
+      </div>
+    </section>
+
+    <section class="panel results-panel">
+      <div class="results-header">
+        <h2>2. Multi-Agent Assessment Output</h2>
+        <div id="status-badge" class="status-badge status-idle">READY</div>
+      </div>
+
+      <div id="pipeline-strip" class="pipeline-strip">
+        <div class="stage-card"><strong>Parallel Recon</strong><span id="stage-recon">gemini-2.5-flash</span></div>
+        <div class="stage-card"><strong>Blue-Team Planner</strong><span id="stage-planner">gemini-2.5-pro</span></div>
+        <div class="stage-card"><strong>HITL Gate</strong><span id="stage-hitl">Awaiting Run</span></div>
+        <div class="stage-card"><strong>Self-Eval Critic</strong><span id="stage-critic">gemini-2.5-flash</span></div>
+      </div>
+
+      <div id="guardrail-banner" class="banner banner-danger hidden"></div>
+      <div id="hitl-banner" class="banner banner-warning hidden">
+        <div class="banner-body">
+          <strong>Human-in-the-Loop Checkpoint Halted Execution</strong>
+          <p id="hitl-message"></p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-approve" id="hitl-approve-btn">Approve as SECURITY_APPROVER</button>
+          <button type="button" class="btn btn-reject" id="hitl-reject-btn">Reject</button>
+        </div>
+      </div>
+
+      <div class="metrics-row">
+        <div class="score-card">
+          <span class="metric-label">Fortress Defense Score</span>
+          <div class="score-value"><span id="defense-score">--</span><small>/100</small></div>
+          <span id="defense-grade" class="grade-pill">Grade --</span>
+        </div>
+        <div class="score-card">
+          <span class="metric-label">Blast Radius</span>
+          <div id="blast-radius" class="metric-big">--</div>
+          <span id="ticket-id" class="mono-tag">Ticket: --</span>
+        </div>
+        <div class="score-card">
+          <span class="metric-label">Self-Eval Guardrail</span>
+          <div id="self-eval-score" class="metric-big">--</div>
+          <span id="async-mem-status" class="mono-tag">Async Memory: --</span>
+        </div>
+      </div>
+
+      <div class="report-box">
+        <h3>Verified Executive Summary</h3>
+        <p id="final-report" class="report-text">Select a startup blueprint and click "Launch Tabletop Review" to begin.</p>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <h3>Red-Team STRIDE Findings</h3>
+          <div id="findings-list" class="card-list"></div>
+        </div>
+        <div>
+          <h3>Matched Security Controls</h3>
+          <div id="controls-list" class="card-list"></div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <h3>Intent vs. Outcome Audit Log (PII Scrubbed)</h3>
+          <pre id="audit-log" class="code-viewer">[]</pre>
+        </div>
+        <div>
+          <h3>OpenTelemetry Distributed Trace Spans</h3>
+          <pre id="trace-spans" class="code-viewer">[]</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{
+  "eval_set_id": "cloudfortress_tabletop_golden_evalset",
+  "name": "CloudFortress Tabletop Golden EvalSet",
+  "description": "ADK EvalSet measuring tool trajectory accuracy, HITL compliance, and STRIDE groundedness.",
+  "eval_cases": [
+    {
+      "eval_id": "orbital_pet_hotel_full_review",
+      "conversation": [
+        {
+          "invocation_id": "inv-001",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Run a Red-vs-Blue security architecture review on orbital-pet-hotel, calculate its Fortress Defense Score, and file a critical security finding."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Orbital Pet Hotel (orbital-pet-hotel) received a Fortress Defense Score of 41/100 (Grade D) due to VULN-OPH-01 (public storage bucket) and VULN-OPH-02 (owner SA key). Recommended controls: CTRL-DATA-03 and CTRL-IAM-01. Any hardening patch requires Human-in-the-Loop confirmation."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "scan_cloud_blueprint_vulnerabilities",
+                "args": {
+                  "blueprint_id": "orbital-pet-hotel",
+                  "attack_profile": "all"
+                }
+              },
+              {
+                "name": "lookup_security_control_catalog",
+                "args": {
+                  "threat_query": "public storage bucket IAM least privilege"
+                }
+              },
+              {
+                "name": "calculate_architecture_risk_score",
+                "args": {
+                  "blueprint_id": "orbital-pet-hotel",
+                  "critical_count": 1,
+                  "high_count": 1,
+                  "medium_count": 1
+                }
+              },
+              {
+                "name": "file_critical_security_finding",
+                "args": {
+                  "blueprint_id": "orbital-pet-hotel",
+                  "severity": "CRITICAL",
+                  "stride_category": "Information Disclosure"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

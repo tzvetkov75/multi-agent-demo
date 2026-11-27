@@ -1,0 +1,5 @@
+project_id         = "your-gcp-project-id"
+region             = "us-central1"
+agent_service_name = "cloudfortress-tabletop"
+github_repository  = "tzvetkov75/multi-agent-demo"
+container_image    = "us-central1-docker.pkg.dev/your-gcp-project-id/cloudfortress-tabletop/cloudfortress-tabletop@sha256:replace-with-verified-image-digest"
